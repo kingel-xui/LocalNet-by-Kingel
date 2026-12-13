@@ -1,1 +1,318 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>LocalNet</title>
+<meta name="claude:search" content="LocalNet — мессенджер в светло-зелёной гамме, похожий на Telegram. Личные чаты между участниками, профили с аватаром, голосовые и видеокружки без лимита, оффлайн-режим с SMS-очередью, совместный просмотр VK Видео и игра на двоих (крестики-нолики).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--g:#2fa84f;--s1:rgba(124,214,152,.35);--s2:rgba(124,214,152,.14);--ink:#1c2a21;--mut:#6a7c70;--e:cubic-bezier(.4,0,.2,1);--t:.35s;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+body{position:relative;overflow:hidden;background:#fff;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;transition:transform var(--t) var(--e)}
+#chat{transform:translateX(100%)}#chat.open{transform:none}
+.top{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1.5px solid var(--g);background:var(--s2)}
+h1{margin:0;font-size:20px;flex:1}
+.mut{color:var(--mut);font-size:12px;display:block}
+.av{width:42px;height:42px;border-radius:50%;background:var(--s1);border:1.5px solid var(--g);display:grid;place-items:center;font-weight:700;flex:none}
+.bk{font-size:30px;line-height:1;width:28px;color:var(--g)}
+#chats{flex:1;overflow:auto}
+.row{display:flex;gap:12px;padding:10px 14px;align-items:center;width:100%;text-align:left;transition:background var(--t) var(--e)}
+.row:active{background:var(--s1)}
+.row small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65vw}
+.chip{border:1.5px solid var(--g);border-radius:20px;padding:5px 12px;font-size:13px;background:#fff;flex:none;transition:background var(--t) var(--e)}
+.chip.on{background:var(--s1)}
+#bn{max-height:0;overflow:hidden;background:var(--s1);border-bottom:0 solid var(--g);font-size:14px;transition:max-height var(--t) var(--e)}
+#bn.show{max-height:90px;border-bottom-width:1.5px}
+#bn div{display:flex;gap:10px;align-items:center;padding:8px 14px}
+#panel{position:relative;overflow:hidden;max-height:0;border-bottom:0 solid var(--g);transition:max-height var(--t) var(--e)}
+#panel.show{max-height:380px;border-bottom-width:1.5px}
+.pn{padding:10px 12px 12px}
+.x{position:absolute;right:10px;top:8px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--g);font-size:12px}
+.fr{display:flex;gap:8px;margin-top:8px}
+.fr input{flex:1;min-width:0;border:1.5px solid var(--g);border-radius:20px;padding:7px 12px;font:inherit;outline:0;background:var(--s2)}
+.vid{aspect-ratio:16/9;margin-top:8px}.vid iframe{width:100%;height:100%;border:1.5px solid var(--g);border-radius:12px}
+.bd{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0 6px}
+.bd button{height:64px;border:1.5px solid var(--g);border-radius:14px;background:var(--s2);font-size:26px;transition:background var(--t) var(--e)}
+.bd button:active{background:var(--s1)}
+.gs{text-align:center;margin:4px 0;font-size:14px}.pn .chip{display:block;margin:6px auto 0}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(rgba(0,0,0,.05) 1.2px,transparent 1.5px) 0 0/18px 18px,#e9eeea}
+.m{max-width:80%;padding:7px 11px 5px;border-radius:16px;border:1.5px solid var(--g);background:rgba(255,255,255,.9);align-self:flex-start;animation:pop var(--t) var(--e);overflow-wrap:anywhere}
+.m.out{align-self:flex-end;background:rgba(150,225,170,.6)}
+.m.c{background:none;border:0;padding:0}
+.mt{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}
+.sys{align-self:center;font-size:12px;color:var(--mut);background:rgba(255,255,255,.85);border-radius:12px;padding:3px 10px}
+audio{width:min(240px,62vw);height:38px;display:block}
+.cv{width:180px;height:180px;border-radius:50%;object-fit:cover;display:block;border:1.5px solid var(--g);background:var(--s1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+#bar{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:1.5px solid var(--g)}
+.ic{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--g);background:var(--s2);display:grid;place-items:center;flex:none;font-size:18px;transition:background var(--t) var(--e),transform var(--t) var(--e)}
+.ic:active{background:var(--s1);transform:scale(.92)}
+#inp{flex:1;min-width:0;height:42px;border:1.5px solid var(--g);border-radius:21px;padding:0 15px;font:inherit;outline:0;background:var(--s2)}
+#ri{display:none;flex:1;align-items:center;gap:10px;height:42px}
+#ri .sp{flex:1}.dot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:bl 1.2s var(--e) infinite}
+@keyframes bl{50%{opacity:.25}}
+.rec #ri{display:flex}.rec #inp,.rec #mode,.rec #apps{display:none}
+#lv{position:absolute;bottom:calc(100% + 12px);left:50%;width:200px;height:200px;border-radius:50%;object-fit:cover;border:2px solid var(--g);background:var(--s1);opacity:0;transform:translateX(-50%) scale(.6);pointer-events:none;transition:opacity var(--t) var(--e),transform var(--t) var(--e);z-index:4}
+.rec.c #lv{opacity:1;transform:translateX(-50%)}
+#sheet{position:absolute;left:10px;bottom:calc(100% + 6px);min-width:230px;background:#fff;border:1.5px solid var(--g);border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(47,168,79,.18);opacity:0;transform:scale(.6);transform-origin:bottom left;pointer-events:none;transition:opacity var(--t) var(--e),transform var(--t) var(--e);z-index:5}
+#sheet.show{opacity:1;transform:none;pointer-events:auto}
+#sheet button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:12px;text-align:left;transition:background var(--t) var(--e)}
+#sheet button:active{background:var(--s1)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,16px);opacity:0;background:#fff;border:1.5px solid var(--g);border-radius:16px;padding:8px 14px;font-size:14px;pointer-events:none;z-index:9;transition:opacity var(--t) var(--e),transform var(--t) var(--e)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.un{width:10px;height:10px;border-radius:50%;background:var(--g);flex:none}
+#prof{transform:translateX(100%)}#prof.open{transform:none}
+.pf{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+.pf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.pf input{border:1.5px solid var(--g);border-radius:14px;padding:10px 14px;font:inherit;color:var(--ink);outline:0;background:var(--s2)}
+.av.big{width:84px;height:84px;font-size:40px;align-self:center}
+#em{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#em button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--g);font-size:20px;transition:background var(--t) var(--e)}
+#em button.on{background:var(--s1)}
+.pf .sv{align-self:center;padding:9px 28px;font-size:15px}
+#find,#auth{transform:translateX(100%)}#find.open,#auth.open{transform:none}
+#auth{z-index:20}
+.top input{flex:1;min-width:0;height:40px;border:1.5px solid var(--g);border-radius:20px;padding:0 14px;font:inherit;color:var(--ink);outline:0;background:#fff}
+.pf label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.pf input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:#2fa84f}
+.pf .ln{text-align:center;color:var(--mut);font-size:14px;padding:6px}
+#fab{position:absolute;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--g);background:var(--s1);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(47,168,79,.25);font-size:32px;line-height:1;color:var(--g);transition:transform var(--t) var(--e)}
+#fab:active{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="list" class="screen">
+  <header class="top"><button class="av" id="me" onclick="editProf()" aria-label="Профиль">L</button><h1>LocalNet</h1></header>
+  <div id="chats"></div>
+  <button id="fab" onclick="openFind()" aria-label="Найти человека">+</button>
+</section>
 
+<section id="chat" class="screen">
+  <header class="top">
+    <button class="bk" onclick="back()" aria-label="Назад">‹</button>
+    <div class="av" id="ha"></div>
+    <div style="flex:1;min-width:0"><b id="hn"></b><small class="mut" id="hs"></small></div>
+    <button class="chip" id="oc" onclick="setOff(!off)">Оффлайн</button>
+  </header>
+  <div id="bn"></div>
+  <div id="panel"></div>
+  <div id="msgs"></div>
+  <div id="bar">
+    <video id="lv" muted playsinline autoplay></video>
+    <div id="sheet">
+      <button onclick="app(watch)">🎬 Смотреть вместе</button>
+      <button onclick="app(game)">❌ Игра на двоих</button>
+      <button onclick="app(()=>setOff(!off))">📶 Оффлайн режим</button>
+    </div>
+    <button class="ic" id="apps" aria-label="Совместные функции"><svg width="20" height="20" viewBox="0 0 20 20" fill="#2fa84f"><rect x="2" y="2" width="6" height="6" rx="2"/><rect x="12" y="2" width="6" height="6" rx="2"/><rect x="2" y="12" width="6" height="6" rx="2"/><rect x="12" y="12" width="6" height="6" rx="2"/></svg></button>
+    <input id="inp" placeholder="Сообщение" autocomplete="off">
+    <div id="ri"><i class="dot"></i><span id="rt">0:00</span><span class="sp"></span><button class="chip" id="cx">Отмена</button></div>
+    <button class="ic" id="mode" aria-label="Голосовое или кружок">⇄</button>
+    <button class="ic" id="go" aria-label="Отправить или записать">🎙</button>
+  </div>
+</section>
+<section id='find' class='screen'>
+  <header class='top'><button class='bk' onclick='closeFind()' aria-label='Назад'>‹</button><input id='fq' placeholder='Ник или телефон' autocomplete='off' autocapitalize='none'></header>
+  <div id='fr' style='flex:1;overflow:auto'></div>
+</section>
+<section id='prof' class='screen'>
+  <header class='top'><button class='bk' onclick='closeProf()' aria-label='Назад'>‹</button><h1>Профиль</h1></header>
+  <div class='pf'>
+    <div class='av big' id='pa'></div>
+    <div id='em'></div>
+    <label>Имя<input id='pn' maxlength='40' autocomplete='off'></label>
+    <label>Ник<input id='pk' maxlength='20' autocomplete='off' autocapitalize='none'></label>
+    <label>О себе<input id='pb' maxlength='120' autocomplete='off'></label>
+    <label>Телефон (виден собеседникам, нужен для SMS в оффлайн-режиме)<input id='pp' type='tel' maxlength='20' placeholder='+7…'></label>
+    <label class='ck'><input id='pc' type='checkbox'>Находить меня по номеру телефона</label>
+    <button class='chip sv' onclick='saveProf()'>Сохранить</button>
+    <button class='ln' onclick='logout()'>Выйти из аккаунта</button>
+  </div>
+</section>
+<section id='auth' class='screen open'>
+  <div class='pf'>
+    <div class='av big'>L</div>
+    <label>Адрес сервера<input id='as' placeholder='https://localnet.example.com' autocapitalize='none'></label>
+    <label>Ник<input id='an' autocomplete='username' autocapitalize='none'></label>
+    <div id='ar' style='display:none;flex-direction:column;gap:12px'>
+      <label>Имя<input id='ad' autocomplete='name'></label>
+      <label>Телефон (необязательно)<input id='ap' type='tel' placeholder='+7…'></label>
+    </div>
+    <label>Пароль<input id='aw' type='password' autocomplete='current-password'></label>
+    <button class='chip sv' id='ago' onclick='auth()'>Войти</button>
+    <button class='ln' id='asw' onclick='swAuth()'>Нет аккаунта? Регистрация</button>
+  </div>
+</section>
+<div id='toast'></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return ''}};
+const SRV=()=>(ls('ln_srv')||(location.protocol.startsWith('http')?location.origin:'')).replace(/\/$/,'');
+let T=ls('ln_tok'),ME,CL=[],LR=[],FR=[],cache=[],shown=new Map(),first=1,pe='🙂',reg=0,ws,wsN=0,ft;
+let cur,off=0,mode='a',mr,st,ch=[],cancel=0,tmr,t0,Q=[],gid=0,tt;
+
+const time=()=>new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+const prev=m=>m.type=='audio'?'🎙 Голосовое':m.type=='circle'?'📹 Кружок':m.text;
+const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+
+async function api(p,body,m){const h={};if(T)h.Authorization='Bearer '+T;
+ const blob=body instanceof Blob;if(blob)h['Content-Type']=body.type||'application/octet-stream';else if(body!==undefined)h['Content-Type']='application/json';
+ const r=await fetch(SRV()+p,{method:m||(body===undefined?'GET':'POST'),headers:h,body:body===undefined?undefined:blob?body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Ошибка '+r.status);e.status=r.status;throw e}return j}
+const av=p=>p.emoji||(p.name||p.nick||'?')[0].toUpperCase();
+async function loadChats(){try{CL=(await api('/api/chats')).chats;list()}catch(e){}}
+function list(){if(!ME)return;$('#me').textContent=av(ME);
+ const mine=CL.find(c=>c.peer.id==ME.id);
+ LR=[{peer:{...ME,name:'Избранное',emoji:'⭐',about:'Заметки для себя'},last:mine&&mine.last,unread:0},...CL.filter(c=>c.peer.id!=ME.id)];
+ $('#chats').innerHTML=LR.map((c,i)=>{const p=c.peer,l=c.last;return `<button class='row' onclick='openChat(LR[${i}].peer)'><div class='av'>${esc(av(p))}</div><div style='flex:1;min-width:0'><b>${esc(p.name||p.nick)}</b><small>${esc(l?(l.from==ME.id?'Вы: ':'')+prev(l):p.about||'')}</small></div>${c.unread?'<i class=un></i>':''}</button>`}).join('')+(LR.length<2?`<p class=mut style=padding:18px>Пока тут пусто. Нажми «+» справа внизу и найди человека по нику или номеру телефона.</p>`:'')}
+const addMsg=m=>{if(!cache.some(c=>c.id==m.id))cache.push(m)};
+async function pull(){if(!cur)return;const id=cur.id;try{const j=await api('/api/messages?peer='+id);if(cur&&cur.id==id){j.messages.forEach(addMsg);draw();seen()}}catch(e){toast('Не удалось загрузить сообщения')}}
+function seen(){if(!cur)return;api('/api/read',{peer:cur.id}).catch(()=>{});const c=CL.find(c=>c.peer.id==cur.id);if(c)c.unread=0}
+function openChat(p){cur={...p,n:p.name||p.nick};first=1;shown.clear();$('#msgs').innerHTML='';cache=Q.filter(q=>q.d.to==cur.id);
+ $('#hn').textContent=cur.n;$('#ha').textContent=av(cur);panel();$('#chat').classList.add('open');sync();ui();draw();pull()}
+function back(){cur=null;$('#chat').classList.remove('open');$('#sheet').classList.remove('show');list();loadChats()}
+
+function node(m){
+ const d=document.createElement('div');m.el=d;
+ if(m.type=='sys'){d.className='sys';d.textContent=m.text;if(m.vk){d.style.cursor='pointer';d.onclick=()=>playVk(m.vk)}return d}
+ d.className='m'+(m.out?' out':'')+(m.type=='circle'?' c':'');
+ d.innerHTML=(m.type=='text'?'<span class="tx"></span>':m.type=='audio'?`<audio controls src="${m.url}"></audio>`:`<video class="cv" playsinline loop src="${m.url}#t=0.1"></video>`)+`<div class="mt">${m.time} <span class="st">${m.st||''}</span></div>`;
+ if(m.type=='text')d.querySelector('.tx').textContent=m.text;
+ const v=d.querySelector('video');if(v)v.onclick=()=>{if(v.paused){v.muted=false;v.play()}else v.pause()};
+ return d}
+/* Отправка: онлайн сразу на сервер, оффлайн в очередь (и SMS, если есть Android-мост) */
+function out(d,blob){if(!cur||!ME)return;d.to=cur.id;d.t=Date.now();
+ // Для APK: NativeBridge.sendSms(номер, текст) отправит SMS через SmsManager
+ const sms=off&&!blob&&d.type=='text'&&cur.id!=ME.id&&cur.phone&&window.NativeBridge&&NativeBridge.sendSms;
+ if(sms)NativeBridge.sendSms(cur.phone,d.text);
+ const q={id:'q'+d.t+Math.random().toString(36).slice(2,6),d,blob,out:1,pending:1,t:d.t,type:d.type,text:d.text,vk:d.vk,url:blob&&URL.createObjectURL(blob),time:time(),st:off?(sms?'📶 SMS':'⏳ ждёт сеть'):'⏳'};
+ cache.push(q);draw();if(off)Q.push(q);else flush(q)}
+const stEl=q=>{const n=shown.get(q.id);if(n)n.querySelector('.st').textContent=q.st};
+function done(q){Q=Q.filter(x=>x!=q);cache=cache.filter(c=>c!=q);const n=shown.get(q.id);if(n)n.remove();shown.delete(q.id)}
+async function flush(q){
+ try{const d={...q.d};if(q.blob)d.media=(await api('/api/upload',q.blob)).id;
+  const m=(await api('/api/send',d)).m;done(q);if(cur&&m.to==cur.id){addMsg(m);draw()}}
+ catch(e){if(e.status){done(q);toast('Не отправлено: '+e.message)}else{if(!Q.includes(q))Q.push(q);q.st='⏳ ждёт сеть';stEl(q)}}}
+function send(){const v=$('#inp').value.trim();if(!v)return;$('#inp').value='';out({type:'text',text:v});sync()}
+function media(type,b){out({type},b)}
+function draw(){if(!cur)return;const box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+ cache.sort((a,b)=>a.t-b.t);let pv=null;
+ for(const x of cache){let n=shown.get(x.id);
+  if(!n){if(!x.pending){x.out=x.from==ME.id;x.time=new Date(x.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});x.st=x.out?'✓':'';if(x.media)x.url=SRV()+'/files/'+x.media}
+   n=node(x);shown.set(x.id,n);pv?pv.after(n):box.prepend(n)}
+  pv=n}
+ if(first&&cache.length){box.scrollTop=box.scrollHeight;first=0}else if(near)box.scrollTo({top:box.scrollHeight,behavior:'smooth'})}
+function sync(){const rec=mr&&mr.state=='recording',e=rec||$('#inp').value.trim();$('#go').textContent=e?'➤':mode=='a'?'🎙':'📹';$('#mode').style.display=e?'none':''}
+
+/* Оффлайн */
+function ui(){if(!cur)return;const on=navigator.onLine;
+ $('#hs').textContent=off?'оффлайн-режим · SMS':on?(cur.about||'подключено'):'нет сети';
+ $('#oc').classList.toggle('on',!!off);
+ const t=off?(on?'Сеть появилась. Вернуться онлайн?':'Оффлайн режим: текст уходит по SMS, голосовые и кружки ждут сеть'):on?'':'Сеть недоступна. Перейти в оффлайн режим?';
+ $('#bn').className=t?'show':'';
+ if(t)$('#bn').innerHTML=`<div><span style="flex:1">${t}</span><button class="chip" onclick="setOff(${!off})">${off?'Выйти':'Перейти'}</button></div>`}
+function retryQ(){if(off)return;const qs=Q;Q=[];qs.forEach(q=>flush(q))}
+function setOff(v){off=v?1:0;ui();toast(v?'Оффлайн режим включён':'Вы снова онлайн');if(v){if(ws)ws.close()}else{connect();retryQ()}}
+addEventListener('offline',()=>{ui();toast('Сеть пропала')});
+addEventListener('online',()=>{ui();toast('Сеть появилась');connect();retryQ()});
+
+/* Голосовые и кружки: без лимита, запись идёт, пока не нажмёшь стоп */
+async function rec(){
+ try{
+  const c=mode=='c';
+  st=await navigator.mediaDevices.getUserMedia({audio:true,video:c?{facingMode:'user',width:480,height:480}:false});
+  ch=[];cancel=0;mr=new MediaRecorder(st);
+  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tmr);$('#bar').classList.remove('rec');$('#lv').srcObject=null;
+   if(!cancel&&ch.length)media(c?'circle':'audio',new Blob(ch,{type:mr.mimeType}));sync()};
+  mr.start(1000);t0=Date.now();$('#rt').textContent='0:00';
+  tmr=setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('#rt').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0')},250);
+  $('#bar').classList.toggle('c',c);$('#bar').classList.add('rec');
+  if(c)$('#lv').srcObject=st;
+  sync()
+ }catch(e){toast('Нет доступа к микрофону или камере')}}
+$('#go').onclick=()=>{if(mr&&mr.state=='recording')mr.stop();else if($('#inp').value.trim())send();else rec()};
+$('#cx').onclick=()=>{cancel=1;mr.stop()};
+$('#mode').onclick=()=>{mode=mode=='a'?'c':'a';sync();toast(mode=='a'?'Голосовые сообщения':'Видеокружки')};
+$('#inp').oninput=sync;$('#inp').onkeydown=e=>e.key=='Enter'&&send();
+
+/* Меню совместных функций (слева в строке ввода) */
+$('#apps').onclick=()=>$('#sheet').classList.toggle('show');
+document.addEventListener('click',e=>{if(!e.target.closest('#sheet,#apps'))$('#sheet').classList.remove('show')});
+const app=f=>{$('#sheet').classList.remove('show');f()};
+function panel(h){const p=$('#panel');if(h){p.innerHTML=h;p.classList.add('show')}else{p.classList.remove('show');gid=0;setTimeout(()=>{if(!p.classList.contains('show'))p.innerHTML=''},400)}}
+const X='<button class="x" onclick="panel()" aria-label="Закрыть">✕</button>';
+
+/* Совместный просмотр: VK Видео */
+function watch(){panel(`<div class="pn"><b>🎬 Смотреть вместе</b>${X}<div class="fr"><input id="vk" placeholder="Ссылка на VK Видео"><button class="chip" style="margin:0" onclick="play()">Смотреть</button></div></div>`)}
+function play(){const m=/video(-?\d+)_(\d+)/.exec($('#vk').value);if(!m)return toast('Нужна ссылка вида vk.com/video-123_456');
+ panel(`<div class="pn"><b>🎬 Смотрим с ${esc(cur.n)}</b>${X}<div class="vid"><iframe src="https://vk.com/video_ext.php?oid=${m[1]}&id=${m[2]}&hd=2" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div></div>`);
+ out({type:'sys',text:'🎬 '+(ME?ME.name:'Я')+' смотрит видео. Нажми, чтобы присоединиться',vk:m[1]+'_'+m[2]})}
+function playVk(v){if(!/^-?\d+_\d+$/.test(v))return;const[o,i]=v.split('_');panel(`<div class="pn"><b>🎬 Смотрим с ${esc(cur.n)}</b>${X}<div class="vid"><iframe src="https://vk.com/video_ext.php?oid=${o}&id=${i}&hd=2" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div></div>`)}
+
+/* Игра на двоих: крестики-нолики */
+function game(){
+ const id=gid=Date.now(),b=Array(9).fill(''),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let over=0,busy=0;
+ const w=()=>{for(const[a,c,d]of L)if(b[a]&&b[a]==b[c]&&b[c]==b[d])return b[a];return b.includes('')?'':'-'};
+ const spot=p=>b.findIndex((v,i)=>!v&&L.some(l=>l.includes(i)&&l.every(j=>j==i||b[j]==p)));
+ function draw(msg){panel(`<div class="pn"><b>❌ ⭕ Крестики-нолики с ${esc(cur.n)}</b>${X}<div class="bd">${b.map((v,i)=>`<button data-i="${i}">${v}</button>`).join('')}</div><p class="gs">${msg}</p>${over?'<button class="chip" id="again">Ещё раз</button>':''}</div>`);gid=id;
+  document.querySelectorAll('.bd button').forEach(e=>e.onclick=()=>mv(+e.dataset.i));const a=$('#again');if(a)a.onclick=game}
+ function fin(){const r=w();over=!!r;draw(r=='X'?'Ты выиграл 🎉':r=='O'?esc(cur.n)+' выиграл(а)':r=='-'?'Ничья':'Твой ход')}
+ function mv(i){if(b[i]||over||busy)return;b[i]='X';if(w())return fin();busy=1;draw('Ход соперника…');
+  setTimeout(()=>{if(gid!=id)return;busy=0;let k=spot('O');if(k<0)k=spot('X');if(k<0){const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);k=b[4]?e[Math.random()*e.length|0]:4}b[k]='O';fin()},600)}
+ draw('Твой ход')}
+
+/* Подключение к серверу: WebSocket для мгновенных сообщений */
+function connect(){if(!T||!ME||off||(ws&&ws.readyState<2))return;
+ ws=new WebSocket(SRV().replace(/^http/,'ws')+'/ws');
+ ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:T}));
+ ws.onmessage=e=>{let x;try{x=JSON.parse(e.data)}catch(_){return}
+  if(x.t=='ok'){wsN=0;retryQ();loadChats();pull()}
+  else if(x.t=='bad')logout();
+  else if(x.t=='msg'){const m=x.m,pid=m.from==ME.id?m.to:m.from;
+   if(cur&&cur.id==pid){addMsg(m);draw();if(m.from!=ME.id)seen()}
+   else{loadChats();if(m.from!=ME.id)toast('Новое сообщение')}}};
+ ws.onclose=()=>{if(T&&ME&&!off)setTimeout(connect,Math.min(30000,1000*2**wsN++))}}
+
+/* Вход и регистрация */
+function logout(){ls('ln_tok',null);T='';ME=null;CL=[];cur=null;if(ws)ws.close();$('#chat').classList.remove('open');closeProf();$('#auth').classList.add('open')}
+function swAuth(){reg=!reg;$('#ar').style.display=reg?'flex':'none';$('#ago').textContent=reg?'Создать аккаунт':'Войти';$('#asw').textContent=reg?'Уже есть аккаунт? Войти':'Нет аккаунта? Регистрация'}
+async function auth(){let srv=$('#as').value.trim();if(srv&&!/^https?:\/\//.test(srv))srv='https://'+srv;ls('ln_srv',srv||null);
+ try{const j=await api(reg?'/api/register':'/api/login',{nick:$('#an').value.trim(),password:$('#aw').value,name:$('#ad').value.trim(),phone:$('#ap').value.trim()});
+  T=j.token;ls('ln_tok',T);ME=j.me;$('#aw').value='';start()}
+ catch(e){toast(e instanceof TypeError?'Нет связи с сервером. Проверь адрес':e.message)}}
+async function start(){$('#auth').classList.remove('open');list();await loadChats();connect()}
+
+/* Профиль */
+const EM=['🙂','😎','🦊','🐼','🌿','🌸','🚀','🎧'];
+function editProf(){if(!ME)return;pe=ME.emoji||'🙂';$('#pn').value=ME.name||'';$('#pk').value=ME.nick||'';$('#pb').value=ME.about||'';$('#pp').value=ME.phone||'';$('#pc').checked=ME.byPhone!==false;emo();$('#prof').classList.add('open')}
+function closeProf(){$('#prof').classList.remove('open')}
+function emo(){$('#pa').textContent=pe;$('#em').innerHTML=EM.map(e=>`<button data-e='${e}' class='${e==pe?'on':''}'>${e}</button>`).join('')}
+$('#em').onclick=e=>{const b=e.target.closest('button');if(b){pe=b.dataset.e;emo()}};
+async function saveProf(){const name=$('#pn').value.trim();if(!name)return toast('Введи имя');
+ try{ME=(await api('/api/me',{name,nick:$('#pk').value.trim(),about:$('#pb').value.trim(),phone:$('#pp').value.trim(),emoji:pe,byPhone:$('#pc').checked},'PUT')).me;closeProf();list();toast('Профиль сохранён')}
+ catch(e){toast(e.message)}}
+
+/* Поиск людей по нику или телефону (кнопка + справа внизу) */
+const hint=t=>{$('#fr').innerHTML=`<p class=mut style=padding:18px>${t}</p>`};
+function openFind(){$('#find').classList.add('open');$('#fq').value='';FR=[];hint('Введи ник (например anna_k) или номер телефона');setTimeout(()=>$('#fq').focus(),350)}
+function closeFind(){$('#find').classList.remove('open');$('#fq').blur()}
+$('#fq').oninput=()=>{clearTimeout(ft);ft=setTimeout(async()=>{const q=$('#fq').value.trim();if(q.length<2)return hint('Введи ник или номер телефона');
+ try{const j=await api('/api/search?q='+encodeURIComponent(q));if(q!=$('#fq').value.trim())return;FR=j.users;
+  if(!FR.length)return hint('Никого не нашли. Проверь ник или номер');
+  $('#fr').innerHTML=FR.map((p,i)=>`<button class='row' onclick='pick(${i})'><div class='av'>${esc(av(p))}</div><div style='flex:1;min-width:0'><b>${esc(p.name||p.nick)}</b><small>@${esc(p.nick)}${p.about?' · '+esc(p.about):''}</small></div></button>`).join('')}
+ catch(e){toast(e.message)}},300)};
+function pick(i){closeFind();openChat(FR[i])}
+
+$('#as').value=SRV();
+if(T)api('/api/me').then(j=>{ME=j.me;start()}).catch(e=>{if(e.status==401)logout();else toast('Нет связи с сервером')});
+</script>
+</body>
+</html>
